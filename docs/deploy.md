@@ -21,12 +21,12 @@ Over the cap, the API answers `429` with `demo_rate_limit` or `demo_daily_limit`
 
 ## Option A: Render + Neon (free tiers, recommended)
 
-1. **Database.** Create a project at [neon.tech](https://neon.tech). Copy the **pooled** connection string. It should end in `?sslmode=require`.
+1. **Database.** Create a project at [neon.tech](https://neon.tech). Copy the **direct** connection string, not the pooled one: this app is one long-running server with its own small pools. It should end in `?sslmode=require`.
 2. **Service.** In Render, choose **New → Blueprint** and pick this repository. `render.yaml` defines one Docker web service with a health check on `/api/health`.
 3. **Secrets.** When Render asks, set `DATABASE_URL` (from Neon) and `GROQ_API_KEY`. Demo mode and its limits are already set in `render.yaml`.
 4. **Deploy.** The first boot migrates and seeds the database. Open the service URL, pick ticket #2 and press **Run agent**.
 
-The free Render tier sleeps when idle, so the first request after a quiet spell takes about 30 to 60 seconds.
+The free Render tier sleeps after 15 minutes idle, so the first request after a quiet spell takes about 30 to 60 seconds. To keep it awake for free, add an HTTP monitor at [UptimeRobot](https://uptimerobot.com) or [cron-job.org](https://cron-job.org) that requests `https://<your-service>.onrender.com/api/health` every 10 minutes. One always-on service uses about 744 of Render's 750 free instance hours a month.
 
 ## Option B: any Docker host
 

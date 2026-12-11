@@ -1,5 +1,5 @@
 # Render Blueprint: one Docker web service. Postgres comes from DATABASE_URL (Neon's free tier
-# works; use its pooled connection string with ?sslmode=require). Secrets are set in the
+# works; use its direct, not pooled, connection string with ?sslmode=require). Secrets are set in the
 # dashboard, never here.
 services:
   - type: web
