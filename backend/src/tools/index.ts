@@ -145,9 +145,10 @@ async function createRefund(ticketId: number, order: number, amountPaise: number
 
 /** Validate, run, audit. Never throws: failures come back as { ok: false, error }. */
 export async function callTool(name: string, args: unknown, ctx: ToolContext): Promise<ToolResult> {
+  const start = performance.now();
   const result = await run(name, args, ctx);
   try {
-    await audit(ctx.ticketId, "tool", name, args, result);
+    await audit(ctx.ticketId, "tool", name, args, result, { latency_ms: Math.round(performance.now() - start) });
   } catch (e) {
     console.error("audit write failed", e);
   }

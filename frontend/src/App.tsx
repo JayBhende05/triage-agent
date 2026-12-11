@@ -1,8 +1,9 @@
 // One page: top bar, then the queue (left) and one ticket's evidence (right).
 // Each pane scrolls on its own. Background work never blocks the page: polling shows progress.
 import { useCallback, useState } from "react";
-import { isApiError } from "./api/client";
-import { useHealth, useTickets } from "./api/hooks";
+import { isApiError, messageFor } from "./api/client";
+import { useAppConfig, useHealth, useMetrics, useResetDemo, useTickets } from "./api/hooks";
+import { duration, usd } from "./lib/format";
 import { NewTicketForm } from "./components/NewTicketForm";
 import { QueuePane } from "./components/QueuePane";
 import { TicketDetail } from "./components/TicketDetail";
@@ -59,6 +60,10 @@ export default function App() {
 function TopBar() {
   const health = useHealth();
   const tickets = useTickets();
+  const metrics = useMetrics().data;
+  const demo = useAppConfig().data?.demo ?? false;
+  const reset = useResetDemo();
+  const toast = useToast();
   const all = tickets.data ?? [];
   const count = (s: string) => all.filter((t) => t.status === s).length;
 
@@ -73,6 +78,29 @@ function TopBar() {
         <span>{count("resolved")} resolved</span>
         <span>{count("escalated")} escalated</span>
         <span>{count("failed")} failed</span>
+        {metrics && metrics.tickets > 0 && (
+          <span
+            className="border-l border-zinc-200 pl-4 font-mono tabular-nums"
+            title={`${metrics.tickets} tickets, ${metrics.llm_calls} model calls, ${usd(metrics.cost_usd)} total`}
+          >
+            {usd(metrics.avg_cost_per_ticket_usd)}/ticket · p95 {duration(metrics.ticket_latency_ms.p95)}
+          </span>
+        )}
+        {demo && (
+          <button
+            type="button"
+            disabled={reset.isPending}
+            onClick={() =>
+              reset.mutate(undefined, {
+                onSuccess: () => toast("Demo reset: the six sample tickets are back."),
+                onError: (err) => toast(messageFor(err) ?? "Reset failed.", "error"),
+              })
+            }
+            className="rounded border border-zinc-300 px-2 py-0.5 text-zinc-600 hover:bg-zinc-100 disabled:opacity-50"
+          >
+            Reset demo
+          </button>
+        )}
         <span className="flex items-center gap-1.5">
           <span className={`size-2 rounded-full ${health.data?.ok ? "bg-emerald-500" : "bg-zinc-300"}`} />
           API

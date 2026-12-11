@@ -47,6 +47,9 @@ export function evaluate(
 
   // reply
   if (triage.category === "complaint") return { final_action: "reply", needs_approval: true, reasons: ["complaint_reply"] };
+  // A reply on a refund ticket can promise money in prose ("we'll refund 1200") without a
+  // structured refund the money checks above would catch, so a person reads it first.
+  if (triage.category === "refund") return { final_action: "reply", needs_approval: true, reasons: ["refund_reply"] };
   if (triage.category === "damaged_item") {
     return { final_action: "reply", needs_approval: true, reasons: ["damaged_item_reply"] };
   }

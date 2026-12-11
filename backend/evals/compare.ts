@@ -31,9 +31,23 @@ type EvalReport = {
       faithfulness: number;
       completeness: number;
     };
+    /** Present in reports made after cost and latency tracking was added. */
+    performance?: {
+      triage: {
+        calls: number;
+        latencyMs: { mean: number; p50: number; p95: number; max: number };
+        costPerCallUsd: number;
+        inputTokens: number;
+        outputTokens: number;
+      };
+    };
   };
   results: EvalResult[];
 };
+
+// A triage call that costs this much more than the baseline is a regression. Latency is
+// reported but never fails the comparison: it depends on provider load, not only on our code.
+const COST_REGRESSION_RATIO = 0.1;
 
 const REPORT_DIR = fileURLToPath(
   new URL("./reports/", import.meta.url)
@@ -246,6 +260,19 @@ async function compareReports() {
     latest.metrics.coverage
   );
 
+  // Different case sets make the headline numbers apples-to-oranges; the shared cases are not.
+  const latestIds = new Set(latest.results.map((r) => r.id));
+  const shared = baseline.results.filter((r) => latestIds.has(r.id)).map((r) => r.id);
+  if (shared.length !== baseline.results.length || shared.length !== latest.results.length) {
+    const acc = (rs: EvalResult[]) => {
+      const done = rs.filter((r) => shared.includes(r.id) && r.status !== "ERROR");
+      return done.length ? (done.filter((r) => r.status === "PASS").length / done.length) * 100 : 0;
+    };
+    log(`\nNote: the reports cover different cases (${baseline.results.length} vs ${latest.results.length}).`);
+    log("Headline numbers above are not directly comparable. On the shared cases:");
+    showDelta(`Accuracy (${shared.length} shared)`, acc(baseline.results), acc(latest.results));
+  }
+
   log("\n----------------------------------------");
   log("JUDGE METRICS");
   log("----------------------------------------");
@@ -267,6 +294,31 @@ async function compareReports() {
     baseline.metrics.judge.completeness,
     latest.metrics.judge.completeness
   );
+
+  const costRegressions: string[] = [];
+  log("\n----------------------------------------");
+  log("COST AND LATENCY (triage call)");
+  log("----------------------------------------");
+  const bp = baseline.metrics.performance?.triage;
+  const lp = latest.metrics.performance?.triage;
+  if (!bp || !lp) {
+    log(`Not comparable: ${!bp ? "baseline" : "latest"} report has no performance data.`);
+    if (lp) {
+      log(`Latest: p50 ${lp.latencyMs.p50}ms, p95 ${lp.latencyMs.p95}ms, $${lp.costPerCallUsd.toFixed(7)} per triage`);
+    }
+  } else {
+    showDelta("Latency p50 (ms)", bp.latencyMs.p50, lp.latencyMs.p50);
+    showDelta("Latency p95 (ms)", bp.latencyMs.p95, lp.latencyMs.p95);
+    showDelta("Cost/triage ($1e-6)", bp.costPerCallUsd * 1e6, lp.costPerCallUsd * 1e6);
+    const tokensPer = (p: typeof bp) => (p.calls ? (p.inputTokens + p.outputTokens) / p.calls : 0);
+    showDelta("Tokens/triage", tokensPer(bp), tokensPer(lp));
+    if (bp.costPerCallUsd > 0 && lp.costPerCallUsd > bp.costPerCallUsd * (1 + COST_REGRESSION_RATIO)) {
+      costRegressions.push(
+        `cost per triage rose ${(((lp.costPerCallUsd / bp.costPerCallUsd) - 1) * 100).toFixed(1)}% ` +
+        `(limit ${COST_REGRESSION_RATIO * 100}%)`
+      );
+    }
+  }
 
   const baselineResults = new Map(
     baseline.results.map(result => [result.id, result])
@@ -384,6 +436,7 @@ async function compareReports() {
 
   printList("Quality regressions", qualityRegressions);
   printList("Quality improvements", qualityImprovements);
+  printList("Cost regressions", costRegressions);
 
   log("\n----------------------------------------");
   log("FINAL SUMMARY");
@@ -393,7 +446,8 @@ async function compareReports() {
     regressions.length > 0 ||
     newErrors.length > 0 ||
     removedCases.length > 0 ||
-    qualityRegressions.length > 0;
+    qualityRegressions.length > 0 ||
+    costRegressions.length > 0;
 
   if (hasRegressions) {
     log("RESULT: REVIEW REQUIRED");

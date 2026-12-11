@@ -3,7 +3,7 @@
 import type { AuditRow, Decision, TicketDetail as Detail } from "../api/client";
 import { isApiError, messageFor } from "../api/client";
 import { useRunTicket, useTicket } from "../api/hooks";
-import { actionLabel, explainFailure, inr, words } from "../lib/format";
+import { actionLabel, duration, explainFailure, inr, usd, words } from "../lib/format";
 import { DecisionCard } from "./DecisionCard";
 import { TraceTimeline } from "./TraceTimeline";
 import { useToast } from "./Toasts";
@@ -59,7 +59,7 @@ export function TicketDetail({ ticketId, onGone, onDecided }: Props) {
   }
 
   const d: Detail = query.data;
-  const { ticket, approval, proposal, refunds, audit } = d;
+  const { ticket, approval, proposal, refunds, audit, usage } = d;
   const { triage, orders, message, sender } = facts(audit, ticket.from_email);
   const proposedOrder = proposal?.order_id != null ? orders.find((o) => o.id === proposal.order_id) : undefined;
   const ownerOk = proposedOrder ? proposedOrder.owner_email.toLowerCase() === sender : null;
@@ -173,7 +173,21 @@ export function TicketDetail({ ticketId, onGone, onDecided }: Props) {
         </Section>
       )}
 
-      <Section title="Trace" aside={<span className="text-xs text-zinc-500">{audit.length} steps</span>}>
+      <Section
+        title="Trace"
+        aside={
+          <span className="text-xs text-zinc-500">
+            {audit.length} steps
+            {usage && usage.llm_calls > 0 && (
+              <>
+                {" · "}
+                {usage.llm_calls} model calls · {duration(usage.agent_latency_ms)} agent time ·{" "}
+                {(usage.input_tokens + usage.output_tokens).toLocaleString()} tokens · {usd(usage.cost_usd)}
+              </>
+            )}
+          </span>
+        }
+      >
         <TraceTimeline audit={audit} />
       </Section>
     </article>

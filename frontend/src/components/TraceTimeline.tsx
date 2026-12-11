@@ -1,7 +1,7 @@
 // Every step the agent took, in order, from audit_log. Amber marks a failed tool call or an
 // error; the input and output of a step open on click. Rendered as text, never as HTML.
 import type { AuditRow } from "../api/client";
-import { time, words } from "../lib/format";
+import { duration, time, usd, words } from "../lib/format";
 import { Chip } from "./ui";
 
 const KIND_TONES = { llm: "info", tool: "neutral", decision: "risk" } as const;
@@ -27,7 +27,8 @@ export function TraceTimeline({ audit }: { audit: AuditRow[] }) {
               <Chip tone={KIND_TONES[row.kind]}>{row.kind}</Chip>
               <span className="font-medium">{words(row.name)}</span>
               {isFailure(row) && <Chip tone="risk">failed</Chip>}
-              <span aria-hidden className="ml-auto text-zinc-400 group-open:rotate-90">›</span>
+              <Cost row={row} />
+              <span aria-hidden className="text-zinc-400 group-open:rotate-90">›</span>
             </summary>
             <div className="grid gap-2 border-t border-zinc-100 bg-zinc-50 px-3 py-2 md:grid-cols-2">
               <Block label="Input" value={row.input} />
@@ -37,6 +38,21 @@ export function TraceTimeline({ audit }: { audit: AuditRow[] }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+/** Latency for every timed step; tokens and cost for model calls. */
+function Cost({ row }: { row: AuditRow }) {
+  if (row.latency_ms === null || row.latency_ms === undefined) return <span className="ml-auto" />;
+  const tokens = row.input_tokens !== null ? (row.input_tokens ?? 0) + (row.output_tokens ?? 0) : null;
+  return (
+    <span className="ml-auto flex items-center gap-2 font-mono text-[11px] tabular-nums text-zinc-500">
+      <span>{duration(row.latency_ms)}</span>
+      {tokens !== null && (
+        <span title={`${row.input_tokens} in / ${row.output_tokens} out`}>{tokens.toLocaleString()} tok</span>
+      )}
+      {row.cost_usd !== null && <span>{usd(row.cost_usd)}</span>}
+    </span>
   );
 }
 

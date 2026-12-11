@@ -47,3 +47,18 @@ export function explainFailure(message: string | null | undefined): string | nul
     return "The server restarted mid-run. Run the ticket again.";
   return null;
 }
+
+/** Tiny US-dollar amounts stay readable: $0.000041, $0.0123, $1.20. */
+export function usd(value: number | null | undefined): string {
+  if (value === null || value === undefined) return "—";
+  if (value === 0) return "$0";
+  if (value < 0.01) return "$" + value.toPrecision(2);
+  return "$" + value.toFixed(value < 1 ? 4 : 2);
+}
+
+/** 840ms, 1.2s, 12s. */
+export function duration(ms: number | null | undefined): string {
+  if (ms === null || ms === undefined) return "—";
+  if (ms < 1000) return Math.round(ms) + "ms";
+  return (ms / 1000).toFixed(ms < 10_000 ? 1 : 0) + "s";
+}

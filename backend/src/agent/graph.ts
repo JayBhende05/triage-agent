@@ -25,6 +25,7 @@ import {
   type Triage,
 } from "./types.ts";
 import type { Model } from "./model.ts";
+import { addUsage, type Usage } from "./usage.ts";
 import { GATHER_SYSTEM, PROPOSE_SYSTEM, proposeInput, ticketBlock, TRIAGE_SYSTEM } from "./prompts.ts";
 
 interface Ticket {
@@ -66,14 +67,17 @@ export function buildGraph(model: Model, checkpointer: PostgresSaver) {
   async function structured<T>(ticketId: number, name: string, schema: z.ZodType<T>, messages: BaseMessage[]) {
     let msgs = messages;
     for (let attempt = 1; attempt <= 2; attempt++) {
+      let usage: Usage | undefined;
+      const record = (u: Usage) => (usage = usage ? addUsage(usage, u) : u);
       try {
-        const out = await model.structured(name, schema, msgs);
-        await audit(ticketId, "llm", name, { attempt, messages: render(msgs) }, out);
+        const out = await model.structured(name, schema, msgs, record);
+        await audit(ticketId, "llm", name, { attempt, messages: render(msgs) }, out, usage);
         return out;
       } catch (e) {
         if (!isValidationError(e)) throw e; // a provider outage fails the run, it is not an "invalid answer"
         const message = e instanceof Error ? e.message : String(e);
-        await audit(ticketId, "llm", name, { attempt, messages: render(msgs) }, { error: message });
+        // A rejected answer was still paid for, so it keeps its usage.
+        await audit(ticketId, "llm", name, { attempt, messages: render(msgs) }, { error: message }, usage);
         msgs = [...messages, new HumanMessage(`Your previous answer was rejected: ${message}\nAnswer again, fixing that.`)];
       }
     }
@@ -107,8 +111,9 @@ export function buildGraph(model: Model, checkpointer: PostgresSaver) {
 
     let calls = 0;
     gather: for (;;) {
-      const step = await model.toolStep(messages);
-      await audit(ticket.id, "llm", "gather_context", { messages: render(messages) }, step);
+      let usage: Usage | undefined;
+      const step = await model.toolStep(messages, (u) => (usage = usage ? addUsage(usage, u) : u));
+      await audit(ticket.id, "llm", "gather_context", { messages: render(messages) }, step, usage);
       if (step.toolCalls.length === 0) break;
 
       messages.push(

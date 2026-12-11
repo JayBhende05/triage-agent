@@ -7,6 +7,7 @@
     "migrate": "bun run src/db/migrate.ts",
     "eval:triage": "bun run evals/runner.ts",
     "eval:compare": "bun run evals/compare.ts",
+    "eval:e2e": "bun run evals/e2e.ts",
     "seed": "bun run src/db/seed.ts",
     "start": "bun run src/main.ts",
     "test": "bun test",

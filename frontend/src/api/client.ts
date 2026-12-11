@@ -66,6 +66,32 @@ export type AuditRow = {
   input: unknown;
   output: unknown;
   created_at: string;
+  /** LLM steps carry all four; tool steps carry latency only; older rows carry none. */
+  latency_ms: number | null;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  cost_usd: number | null;
+};
+
+/** Totals over every model call made for one ticket, across all its runs. */
+export type TicketUsage = {
+  llm_calls: number;
+  llm_latency_ms: number;
+  agent_latency_ms: number;
+  input_tokens: number;
+  output_tokens: number;
+  cost_usd: number;
+};
+
+export type Metrics = {
+  tickets: number;
+  llm_calls: number;
+  input_tokens: number;
+  output_tokens: number;
+  cost_usd: number;
+  avg_cost_per_ticket_usd: number;
+  ticket_latency_ms: { p50: number; p95: number };
+  llm_call_latency_ms: { p50: number; p95: number };
 };
 
 export type TicketDetail = {
@@ -74,6 +100,7 @@ export type TicketDetail = {
   approval: Approval | null;
   refunds: Refund[];
   audit: AuditRow[];
+  usage: TicketUsage;
 };
 
 export type NewTicket = { from_email: string; subject: string; body: string };
@@ -137,6 +164,9 @@ export function messageFor(err: unknown): string | null {
       return "Someone already decided this ticket.";
     case "invalid_edit":
     case "invalid_request":
+    case "demo_rate_limit":
+    case "demo_daily_limit":
+    case "busy":
       return err.message;
     default:
       return "Something went wrong.";

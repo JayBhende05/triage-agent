@@ -1,0 +1,22 @@
+# Render Blueprint: one Docker web service. Postgres comes from DATABASE_URL (Neon's free tier
+# works; use its pooled connection string with ?sslmode=require). Secrets are set in the
+# dashboard, never here.
+services:
+  - type: web
+    name: triage-agent
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: DEMO_MODE
+        value: "1"
+      - key: DEMO_RUNS_PER_IP_PER_HOUR
+        value: "10"
+      - key: DEMO_DAILY_RUN_LIMIT
+        value: "200"

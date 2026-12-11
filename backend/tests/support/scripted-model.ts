@@ -1,6 +1,10 @@
 import type { BaseMessage } from "@langchain/core/messages";
 import type { z } from "zod";
-import type { Model, ToolRequest } from "../../src/agent/model.ts";
+import type { Model, OnUsage, ToolRequest } from "../../src/agent/model.ts";
+import { usageOf } from "../../src/agent/usage.ts";
+
+/** Every scripted provider response reports this usage, so the plumbing can be asserted. */
+export const SCRIPTED_USAGE = usageOf(5, 100, 20);
 
 export interface ToolStep {
   content?: string;
@@ -24,20 +28,22 @@ export class ScriptedModel implements Model {
 
   constructor(private script: Script = {}) {}
 
-  async structured<T>(name: string, schema: z.ZodType<T>, messages: BaseMessage[]): Promise<T> {
+  async structured<T>(name: string, schema: z.ZodType<T>, messages: BaseMessage[], onUsage?: OnUsage): Promise<T> {
     this.calls.push(name);
     this.seen.push(messages);
     const next = (this.script as Record<string, unknown[] | undefined>)[name]?.shift();
     if (next === undefined) throw new Error(`model call "${name}" was not scripted`);
     if (next instanceof Error) throw next;
+    onUsage?.(SCRIPTED_USAGE); // the provider answered, so it is billed even if the schema rejects it
     return schema.parse(next);
   }
 
-  async toolStep(messages: BaseMessage[]) {
+  async toolStep(messages: BaseMessage[], onUsage?: OnUsage) {
     this.calls.push("tools");
     this.seen.push(messages);
     const next = this.script.tools?.shift();
     if (next === undefined) throw new Error("model call \"tools\" was not scripted");
+    onUsage?.(SCRIPTED_USAGE);
     return { content: next.content ?? "", toolCalls: next.toolCalls ?? [] };
   }
 }

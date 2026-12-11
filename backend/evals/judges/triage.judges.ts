@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Model } from "../../src/agent/model";
+import type { Model, OnUsage } from "../../src/agent/model.ts";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 
 export const TriageJudgeSchema = z.object({
@@ -83,7 +83,8 @@ export function judgeTriageSummary(
   prediction: {
     category: string,
     summary: string
-  }
+  },
+  onUsage?: OnUsage
 ): Promise<TriageJudgeResult> {
 
   const messages = [
@@ -102,6 +103,7 @@ Evaluate the agent's summary.
   return model.structured(
     "triage_summary_judge",
     TriageJudgeSchema,
-    messages
+    messages,
+    onUsage
   );
 }

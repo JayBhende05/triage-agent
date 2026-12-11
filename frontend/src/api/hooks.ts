@@ -5,6 +5,7 @@ import {
   isApiError,
   request,
   type Decision,
+  type Metrics,
   type NewTicket,
   type Ticket,
   type TicketDetail,
@@ -19,7 +20,34 @@ export const keys = {
   health: ["health"] as const,
   tickets: ["tickets"] as const,
   ticket: (id: number) => ["ticket", id] as const,
+  metrics: ["metrics"] as const,
+  config: ["config"] as const,
 };
+
+export function useMetrics() {
+  return useQuery({
+    queryKey: keys.metrics,
+    queryFn: ({ signal }) => request<Metrics>("/metrics", { signal }),
+    refetchInterval: 10000,
+  });
+}
+
+/** Server settings the UI needs; demo turns on the reset button. Fetched once. */
+export function useAppConfig() {
+  return useQuery({
+    queryKey: keys.config,
+    queryFn: ({ signal }) => request<{ demo: boolean }>("/config", { signal }),
+    staleTime: Infinity,
+  });
+}
+
+export function useResetDemo() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => request<{ ok: true }>("/demo/reset", { method: "POST" }),
+    onSettled: () => refreshAll(qc),
+  });
+}
 
 export function useHealth() {
   return useQuery({
@@ -53,7 +81,7 @@ export function useTicket(id: number | null) {
 }
 
 function refreshAll(qc: QueryClient) {
-  return qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "health" });
+  return qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "health" && q.queryKey[0] !== "config" });
 }
 
 export function useRunTicket() {
