@@ -13,4 +13,7 @@ body,
 
 body {
   -webkit-font-smoothing: antialiased;
+  /* Phones: no grey flash on tap, no double-tap zoom delay. */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }

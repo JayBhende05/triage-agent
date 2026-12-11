@@ -75,7 +75,7 @@ export function DecisionCard({ proposal, approval, ownerOk, onDecided }: Props) 
                 inputMode="decimal"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="mt-1 block w-40 rounded-md border border-zinc-300 px-2.5 py-1.5 font-mono text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                className="mt-1 block w-40 rounded-md border border-zinc-300 px-2.5 py-1.5 font-mono text-base sm:text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
               />
             ) : (
               <span className="mt-1 block font-mono">{inr(proposal.refund_amount_inr)}</span>
@@ -91,7 +91,7 @@ export function DecisionCard({ proposal, approval, ownerOk, onDecided }: Props) 
                 value={reply}
                 onChange={(e) => setReply(e.target.value)}
                 rows={6}
-                className="mt-1 block w-full rounded-md border border-zinc-300 px-2.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                className="mt-1 block w-full rounded-md border border-zinc-300 px-2.5 py-2 text-base sm:text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
               />
             ) : (
               <p className="mt-1 whitespace-pre-wrap text-zinc-800">{proposal.reply_text}</p>
@@ -114,12 +114,12 @@ export function DecisionCard({ proposal, approval, ownerOk, onDecided }: Props) 
         )}
 
         {pending && (
-          <div className="flex gap-2 pt-1">
+          <div className="flex gap-2 pt-1 [&>button]:flex-1 sm:[&>button]:flex-none">
             <button
               type="button"
               disabled={decide.isPending}
               onClick={() => submit("approve")}
-              className="rounded-md bg-indigo-600 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-zinc-300"
+              className="rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-zinc-300 sm:py-1.5"
             >
               Approve
             </button>
@@ -127,7 +127,7 @@ export function DecisionCard({ proposal, approval, ownerOk, onDecided }: Props) 
               type="button"
               disabled={decide.isPending}
               onClick={() => submit("reject")}
-              className="rounded-md border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-md border border-zinc-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 sm:py-1.5"
             >
               Reject
             </button>

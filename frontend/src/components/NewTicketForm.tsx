@@ -20,11 +20,11 @@ export function NewTicketForm({ onCreated, onClose }: { onCreated: (id: number) 
   };
 
   const field =
-    "mt-1 block w-full rounded-md border border-zinc-300 px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200";
+    "mt-1 block w-full rounded-md border border-zinc-300 px-2.5 py-1.5 text-base sm:text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200";
 
   return (
     <div className="fixed inset-0 z-40 grid place-items-center bg-zinc-900/40 p-4" role="dialog" aria-modal="true" aria-label="New ticket">
-      <form onSubmit={submit} className="w-full max-w-lg space-y-3 rounded-xl bg-white p-5 shadow-xl">
+      <form onSubmit={submit} className="max-h-full w-full max-w-lg space-y-3 overflow-y-auto rounded-xl bg-white p-5 shadow-xl">
         <h2 className="text-base font-semibold">New ticket</h2>
         <label className="block text-sm">
           <span className="text-xs font-medium text-zinc-500">From</span>

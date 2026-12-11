@@ -9,12 +9,14 @@ import { Chip, ReasonChips, Skeleton, Spinner, StatusChip } from "./ui";
 type Tab = "pending" | "all";
 
 type Props = {
+  /** Extra classes, e.g. to hide the queue on phones while a ticket is open. */
+  className?: string;
   selected: number | null;
   onSelect: (ticketId: number) => void;
   onNew: () => void;
 };
 
-export function QueuePane({ selected, onSelect, onNew }: Props) {
+export function QueuePane({ className = "", selected, onSelect, onNew }: Props) {
   const [tab, setTab] = useState<Tab>("pending");
   const tickets = useTickets();
   const all = tickets.data ?? [];
@@ -22,7 +24,7 @@ export function QueuePane({ selected, onSelect, onNew }: Props) {
   const rows = tab === "pending" ? pending : all;
 
   return (
-    <aside className="flex min-h-0 flex-col border-r border-zinc-200 bg-zinc-50/60">
+    <aside className={`flex min-h-0 flex-col border-zinc-200 bg-zinc-50/60 md:border-r ${className}`}>
       <nav className="flex items-center gap-1 border-b border-zinc-200 px-3 pt-2" aria-label="Queue">
         {(["pending", "all"] as const).map((t) => (
           <button

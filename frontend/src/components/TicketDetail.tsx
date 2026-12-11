@@ -37,7 +37,7 @@ export function TicketDetail({ ticketId, onGone, onDecided }: Props) {
 
   if (query.isPending) {
     return (
-      <div className="space-y-4 p-8">
+      <div className="space-y-4 p-4 md:p-8">
         <Skeleton className="h-8 w-2/3" />
         <Skeleton className="h-24" />
         <Skeleton className="h-40" />
@@ -47,7 +47,7 @@ export function TicketDetail({ ticketId, onGone, onDecided }: Props) {
   if (query.isError) {
     if (isApiError(query.error, "ticket_not_found")) {
       return (
-        <div className="p-8 text-sm text-zinc-600">
+        <div className="p-4 text-sm text-zinc-600 md:p-8">
           That ticket no longer exists.{" "}
           <button type="button" className="text-indigo-700 underline" onClick={onGone}>
             Back to the queue
@@ -55,7 +55,7 @@ export function TicketDetail({ ticketId, onGone, onDecided }: Props) {
         </div>
       );
     }
-    return <p className="p-8 text-sm text-amber-800">{messageFor(query.error)}</p>;
+    return <p className="p-4 text-sm text-amber-800 md:p-8">{messageFor(query.error)}</p>;
   }
 
   const d: Detail = query.data;
@@ -67,7 +67,7 @@ export function TicketDetail({ ticketId, onGone, onDecided }: Props) {
   const explained = ticket.status === "failed" ? explainFailure(message) : null;
 
   return (
-    <article className="mx-auto max-w-3xl space-y-6 px-8 py-6">
+    <article className="mx-auto max-w-3xl space-y-6 px-4 py-5 md:px-8 md:py-6">
       <header className="space-y-2">
         <div className="flex items-start justify-between gap-4">
           <h2 className="text-lg font-semibold leading-snug">

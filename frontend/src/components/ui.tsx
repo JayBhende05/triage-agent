@@ -75,7 +75,7 @@ export function Section({
 }) {
   return (
     <section className="space-y-2">
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
         <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{title}</h3>
         {aside}
       </div>

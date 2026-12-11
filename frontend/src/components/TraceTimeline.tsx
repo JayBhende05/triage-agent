@@ -23,7 +23,7 @@ export function TraceTimeline({ audit }: { audit: AuditRow[] }) {
         <li key={row.id}>
           <details className="group">
             <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm hover:bg-zinc-50">
-              <span className="w-16 shrink-0 font-mono text-xs text-zinc-400">{time(row.created_at)}</span>
+              <span className="hidden w-16 shrink-0 font-mono text-xs text-zinc-400 sm:block">{time(row.created_at)}</span>
               <Chip tone={KIND_TONES[row.kind]}>{row.kind}</Chip>
               <span className="font-medium">{words(row.name)}</span>
               {isFailure(row) && <Chip tone="risk">failed</Chip>}
@@ -49,7 +49,7 @@ function Cost({ row }: { row: AuditRow }) {
     <span className="ml-auto flex items-center gap-2 font-mono text-[11px] tabular-nums text-zinc-500">
       <span>{duration(row.latency_ms)}</span>
       {tokens !== null && (
-        <span title={`${row.input_tokens} in / ${row.output_tokens} out`}>{tokens.toLocaleString()} tok</span>
+        <span className="hidden sm:inline" title={`${row.input_tokens} in / ${row.output_tokens} out`}>{tokens.toLocaleString()} tok</span>
       )}
       {row.cost_usd !== null && <span>{usd(row.cost_usd)}</span>}
     </span>
