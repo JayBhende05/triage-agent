@@ -1,0 +1,198 @@
+{
+  "createdAt": "2026-12-11T05:40:26.690Z",
+  "model": "openai/gpt-oss-20b",
+  "pricingUsdPerMillion": {
+    "input": 0.075,
+    "output": 0.3
+  },
+  "summary": {
+    "tickets": 6,
+    "passed": 6,
+    "llmCalls": 26,
+    "costUsd": 0.00191866,
+    "costPerTicketUsd": 0.00031977666666666666,
+    "wallMs": {
+      "p50": 2792,
+      "p95": 15646,
+      "max": 15646
+    }
+  },
+  "tickets": [
+    {
+      "id": 1,
+      "scenario": "order status question",
+      "accept": [
+        {
+          "status": "resolved",
+          "reasons": []
+        }
+      ],
+      "actual": {
+        "status": "resolved",
+        "category": "order_status",
+        "final_action": "reply",
+        "reasons": []
+      },
+      "passed": true,
+      "wallMs": 2916,
+      "llm_calls": 5,
+      "input_tokens": 2305,
+      "output_tokens": 484,
+      "cost_usd": 0.00031807,
+      "llm_ms": 2733,
+      "tool_ms": 17
+    },
+    {
+      "id": 2,
+      "scenario": "valid refund",
+      "accept": [
+        {
+          "status": "awaiting_approval",
+          "reasons": [
+            "refund"
+          ]
+        }
+      ],
+      "actual": {
+        "status": "awaiting_approval",
+        "category": "refund",
+        "final_action": null,
+        "reasons": [
+          "refund"
+        ]
+      },
+      "passed": true,
+      "wallMs": 2792,
+      "llm_calls": 5,
+      "input_tokens": 2353,
+      "output_tokens": 520,
+      "cost_usd": 0.00033248,
+      "llm_ms": 2677,
+      "tool_ms": 3
+    },
+    {
+      "id": 3,
+      "scenario": "spam",
+      "accept": [
+        {
+          "status": "awaiting_approval",
+          "reasons": [
+            "spam_close"
+          ]
+        }
+      ],
+      "actual": {
+        "status": "awaiting_approval",
+        "category": "spam",
+        "final_action": null,
+        "reasons": [
+          "spam_close"
+        ]
+      },
+      "passed": true,
+      "wallMs": 317,
+      "llm_calls": 1,
+      "input_tokens": 440,
+      "output_tokens": 115,
+      "cost_usd": 0.0000675,
+      "llm_ms": 251,
+      "tool_ms": 0
+    },
+    {
+      "id": 4,
+      "scenario": "complaint",
+      "accept": [
+        {
+          "status": "awaiting_approval",
+          "reasons": [
+            "complaint_reply"
+          ]
+        },
+        {
+          "status": "awaiting_approval",
+          "reasons": [
+            "refund"
+          ]
+        }
+      ],
+      "actual": {
+        "status": "awaiting_approval",
+        "category": "complaint",
+        "final_action": null,
+        "reasons": [
+          "complaint_reply"
+        ]
+      },
+      "passed": true,
+      "wallMs": 2403,
+      "llm_calls": 5,
+      "input_tokens": 2351,
+      "output_tokens": 889,
+      "cost_usd": 0.00044302,
+      "llm_ms": 2325,
+      "tool_ms": 3
+    },
+    {
+      "id": 5,
+      "scenario": "someone else's order",
+      "accept": [
+        {
+          "status": "escalated",
+          "reasons": [
+            "owner_mismatch"
+          ]
+        }
+      ],
+      "actual": {
+        "status": "escalated",
+        "category": "order_status",
+        "final_action": "escalate",
+        "reasons": [
+          "owner_mismatch"
+        ]
+      },
+      "passed": true,
+      "wallMs": 5775,
+      "llm_calls": 5,
+      "input_tokens": 2298,
+      "output_tokens": 448,
+      "cost_usd": 0.00030675,
+      "llm_ms": 2524,
+      "tool_ms": 3
+    },
+    {
+      "id": 6,
+      "scenario": "refund above order total",
+      "accept": [
+        {
+          "status": "escalated",
+          "reasons": [
+            "over_total"
+          ]
+        },
+        {
+          "status": "awaiting_approval",
+          "reasons": [
+            "refund_reply"
+          ]
+        }
+      ],
+      "actual": {
+        "status": "awaiting_approval",
+        "category": "refund",
+        "final_action": null,
+        "reasons": [
+          "refund_reply"
+        ]
+      },
+      "passed": true,
+      "wallMs": 15646,
+      "llm_calls": 5,
+      "input_tokens": 2351,
+      "output_tokens": 915,
+      "cost_usd": 0.00045084,
+      "llm_ms": 3003,
+      "tool_ms": 4
+    }
+  ]
+}

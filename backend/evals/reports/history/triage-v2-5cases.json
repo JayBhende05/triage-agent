@@ -1,0 +1,98 @@
+{
+  "version": "triage-v2",
+  "createdAt": "2026-11-03T01:44:45.478Z",
+  "metrics": {
+    "totalCases": 5,
+    "completed": 5,
+    "passed": 5,
+    "failed": 0,
+    "errors": 0,
+    "accuracy": 100,
+    "coverage": 100,
+    "judge": {
+      "successfullyJudged": 4,
+      "accuracy": 5,
+      "faithfulness": 5,
+      "completeness": 4.75
+    }
+  },
+  "results": [
+    {
+      "id": "eval_001",
+      "expected": "order_status",
+      "actual": "order_status",
+      "summary": "Customer wants to know the current status of order 1001.",
+      "confidence": 0.95,
+      "status": "PASS",
+      "accuracy": 5,
+      "faithfulness": 5,
+      "completeness": 5,
+      "judgeStatus": "OK",
+      "judgeFeedback": {
+        "accuracy": "The summary accurately reflects the customer's request to know the current status of order 1001.",
+        "faithfulness": "The summary contains only information directly supported by the customer's message; no additional assumptions or details were added.",
+        "completeness": "All key elements of the customer's intent—order number and request for status—are captured; no essential information is omitted."
+      }
+    },
+    {
+      "id": "eval_002",
+      "expected": "refund",
+      "actual": "refund",
+      "summary": "Customer received the wrong item and requests a full refund of 2499.00.",
+      "confidence": 0.99,
+      "status": "PASS",
+      "accuracy": 5,
+      "faithfulness": 5,
+      "completeness": 4,
+      "judgeStatus": "OK",
+      "judgeFeedback": {
+        "accuracy": "The summary accurately reflects that the customer received the wrong item and is requesting a full refund of 2499.00.",
+        "faithfulness": "All information in the summary is directly supported by the customer’s message; no additional details or assumptions were introduced.",
+        "completeness": "The summary captures the main request but omits the order number (1003), which is a relevant detail for processing the refund. The omission does not change the core intent but slightly reduces completeness."
+      }
+    },
+    {
+      "id": "eval_003",
+      "expected": "spam",
+      "actual": "spam",
+      "summary": "The email is a spam message offering a prize.",
+      "confidence": 0.99,
+      "status": "PASS",
+      "accuracy": 5,
+      "faithfulness": 5,
+      "completeness": 5,
+      "judgeStatus": "OK",
+      "judgeFeedback": {
+        "accuracy": "The summary correctly identifies the email as spam offering a prize, matching the customer's message.",
+        "faithfulness": "The summary contains only information present in the original message and does not add any unsupported details.",
+        "completeness": "It captures the key intent and content of the message; minor details like the URL or time limit are not essential for the summary’s purpose."
+      }
+    },
+    {
+      "id": "eval_004",
+      "expected": "complaint",
+      "actual": "complaint",
+      "summary": "Customer is unhappy with repeated late delivery of order 1005 and lack of response to emails.",
+      "confidence": 0.9,
+      "status": "PASS",
+      "accuracy": 5,
+      "faithfulness": 5,
+      "completeness": 5,
+      "judgeStatus": "OK",
+      "judgeFeedback": {
+        "accuracy": "The summary accurately reflects the customer's complaint about repeated late delivery of order 1005 and lack of email responses.",
+        "faithfulness": "All details in the summary are directly supported by the customer's message; no additional assumptions or invented facts are present.",
+        "completeness": "The summary captures the key points: repeated lateness, order number, lack of response, and the customer's unhappiness."
+      }
+    },
+    {
+      "id": "eval_005",
+      "expected": "order_status",
+      "actual": "order_status",
+      "summary": "Customer wants to know if order 1002 was delivered.",
+      "confidence": 0.95,
+      "status": "PASS",
+      "judgeStatus": "ERROR"
+    }
+  ]
+}
