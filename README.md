@@ -4,7 +4,9 @@ An AI agent that handles customer-support tickets safely. It reads a ticket, loo
 
 > **The model proposes. Code decides. A human approves.**
 
-**Read the [one-page case study](docs/case-study.md)** · **[Deploy your own demo](docs/deploy.md)**
+**[Live demo](https://triage-agent-e1ee.onrender.com)** · **[One-page case study](docs/case-study.md)** · **[Deploy your own](docs/deploy.md)**
+
+> The demo runs on free tiers: if it has been idle, the first load can take up to a minute. Pick a ticket and press **Run agent**; **Reset demo** restores the samples.
 
 ![Dashboard](docs/screenshots/01-dashboard.png)
 

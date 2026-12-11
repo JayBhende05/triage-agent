@@ -1,6 +1,6 @@
 # Case study: a support agent you can trust near money
 
-**Triage Agent** · TypeScript, LangGraph.js, Groq `gpt-oss-20b`, PostgreSQL, React · [Source](https://github.com/JayBhende05/triage-agent) · [Deploy guide](deploy.md)
+**Triage Agent** · TypeScript, LangGraph.js, Groq `gpt-oss-20b`, PostgreSQL, React · [Live demo](https://triage-agent-e1ee.onrender.com) · [Source](https://github.com/JayBhende05/triage-agent) · [Deploy guide](deploy.md)
 
 ## The problem
 
@@ -41,7 +41,7 @@ At that cost, one dollar buys about 3,100 fully processed tickets. Each run show
 
 ## Shipping it
 
-One Docker image serves the API and the UI. A public demo mode caps runs per visitor and per day (about $0.07 a day at most), seeds itself on first boot, and lets visitors reset the sample tickets. It is ready for Render plus Neon on free tiers; see [deploy.md](deploy.md).
+One Docker image serves the API and the UI. A public demo mode caps runs per visitor and per day (about $0.07 a day at most), seeds itself on first boot, and lets visitors reset the sample tickets. It runs live on Render and Neon free tiers, in Singapore, for $0 a month; see [deploy.md](deploy.md).
 
 ---
 
