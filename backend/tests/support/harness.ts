@@ -3,8 +3,20 @@ import { openCheckpointer } from "../../src/agent/checkpointer.ts";
 import { pool } from "../../src/db/index.ts";
 import { lookup, ScriptedModel, type Script } from "./scripted-model.ts";
 
+// Each checkpointer owns a connection pool. tests/setup.ts calls closeSavers() after every
+// test (a hook registered here would only attach to the first file that imports this module),
+// or a full run exhausts Postgres's connection limit ("too many clients").
+const openSavers: { end(): Promise<void> }[] = [];
+export async function closeSavers(): Promise<void> {
+  await Promise.all(openSavers.splice(0).map((s) => s.end()));
+}
+
 export async function newGraph(script: Script = {}) {
   const saver = await openCheckpointer();
+  const end = saver.end.bind(saver);
+  let ended: Promise<void> | undefined;
+  saver.end = () => (ended ??= end()); // a test may end it first (to simulate a restart)
+  openSavers.push(saver);
   const model = new ScriptedModel(script);
   return { graph: buildGraph(model, saver), model, saver };
 }

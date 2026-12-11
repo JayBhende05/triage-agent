@@ -1,5 +1,6 @@
 // Runs before every test file (bunfig.toml). Points the app at a separate test database,
 // which is created on first use, so tests can never touch the dev data.
+import { afterEach } from "bun:test";
 import { Client } from "pg";
 
 const url = process.env.TEST_DATABASE_URL ?? "postgres://triage:triage@localhost:5434/triage_mvp_test";
@@ -20,3 +21,7 @@ const { migrate } = await import("../src/db/index.ts");
 const { openCheckpointer } = await import("../src/agent/checkpointer.ts");
 await migrate();
 await (await openCheckpointer()).end();
+
+// Global (preload) hook, so it runs after every test in every file.
+const { closeSavers } = await import("./support/harness.ts");
+afterEach(closeSavers);

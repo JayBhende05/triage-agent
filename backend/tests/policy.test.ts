@@ -122,7 +122,7 @@ describe("Triage risk policy evaluation", () => {
       ...context,
       orders: {
         "101": {
-          ...context.orders["101"],
+          ...context.orders["101"]!,
           owner_email: "another@example.com",
         },
       },
@@ -191,5 +191,19 @@ describe("Triage risk policy evaluation", () => {
     );
 
     expect(result.needs_approval).toBe(true);
+  });
+
+  test("requires approval for a plain reply on a refund ticket (money promised in prose)", () => {
+    // Found by the end-to-end benchmark: asked for more than the order total, the model wrote
+    // "we can refund up to 1,200, just let us know" as a reply, which used to send itself.
+    const result = evaluate(
+      ticket,
+      { ...triage, category: "refund" },
+      { ...proposal, reply_text: "We can refund up to the order total. Let us know." },
+      context,
+      noFlags,
+    );
+
+    expect(result).toEqual({ final_action: "reply", needs_approval: true, reasons: ["refund_reply"] });
   });
 });
