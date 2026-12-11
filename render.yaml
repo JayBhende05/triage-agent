@@ -7,6 +7,7 @@ services:
     runtime: docker
     dockerfilePath: ./Dockerfile
     plan: free
+    region: singapore # same region as the Neon database (aws-ap-southeast-1)
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
